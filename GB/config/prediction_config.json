@@ -1,0 +1,60 @@
+{
+  "version": "Garather Bach reference-strain inference",
+  "reference_model_indices": [
+    1,
+    4
+  ],
+  "target_model_indices": [
+    5,
+    6,
+    2,
+    7
+  ],
+  "target_labels": [
+    "A058",
+    "A070",
+    "B031",
+    "B081"
+  ],
+  "model_channel_order": [
+    "A031",
+    "B031",
+    "A053_lower",
+    "B053",
+    "A058",
+    "A070",
+    "B081"
+  ],
+  "measured_reference_channels": [
+    "str_x_BA_uf_031",
+    "str_x_BB_uf_053"
+  ],
+  "measured_target_channels": [
+    "str_x_BA_uf_058",
+    "str_x_BA_uf_070",
+    "str_x_BB_uf_031",
+    "str_x_BB_uf_081"
+  ],
+  "protocol": "Infer eight effective bogie loads and bearing motion from A031 and B053. Evaluate withheld channels only after prediction.",
+  "load_lower_kN": 180.0,
+  "load_upper_kN": 360.0,
+  "likelihood_time_stride": 10,
+  "likelihood_power": 1.0,
+  "interval_z": 1.959963984540054,
+  "cov_ridge": 0.05,
+  "reference_noise_sigma_microstrain": 0.5,
+  "target_noise_sigma_microstrain": 0.5,
+  "displacement_noise_sigma_mm": 0.05,
+  "fixed_point_max_iterations": 30,
+  "fixed_point_tolerance_kN": 0.1,
+  "fixed_point_relaxation": 0.7,
+  "gibbs_burn_iteration": 800,
+  "gibbs_keep_iteration": 4000,
+  "gibbs_burn_final": 2000,
+  "gibbs_keep_final": 16000,
+  "gibbs_seed": 20260924,
+  "load_prior": "Uniform 180 to 360 kN for each bogie.",
+  "structural_uncertainty": "84 weighted shaker states plus uncertainty in load transfer, compliance and strain recovery.",
+  "target_measurements_used_in_inference": false,
+  "additional_target_derived_discrepancy": false
+}

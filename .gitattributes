@@ -1,0 +1,13 @@
+/KW51/** text=auto eol=lf
+/GB/** text=auto eol=lf
+/KW51/**/*.mat binary
+/KW51/**/*.pdf binary
+/GB/**/*.pdf binary
+/packages/*.zip binary
+/README.md text eol=lf
+/VERIFICATION.md text eol=lf
+/verify_package.m text eol=lf
+/compare_manuscript.m text eol=lf
+/SHA256SUMS.txt text eol=lf
+/.gitignore text eol=lf
+/.gitattributes text eol=lf

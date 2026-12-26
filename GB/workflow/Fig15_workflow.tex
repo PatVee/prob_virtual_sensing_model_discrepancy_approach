@@ -1,0 +1,37 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\newcommand{\stepref}[2]{\textbf{\S\,#1}\enspace #2}
+\begin{document}
+\begin{tikzpicture}[
+      font=\sffamily\fontsize{10.4}{12.6}\selectfont,
+      bwbox/.style={draw=black!65,line width=.65pt,rounded corners=1.5pt,
+        text width=4.65cm,align=center,minimum height=1.23cm,inner sep=4pt,fill=black!3},
+      main/.style={bwbox,fill=black!8,text width=9.55cm},
+      arr/.style={draw=black!73,line width=.7pt,-{Stealth[length=1.9mm]}},
+      other/.style={bwbox,text width=3.39cm,minimum height=1.56cm,font=\sffamily\fontsize{10.1}{12.0}\selectfont}]
+      \node[bwbox,text width=10.05cm] (split) at (-2.68,0)
+        {\stepref{3.1}{Separate 36 ICE~TD passages by campaign}\\
+         2022 for development and 2025 for evaluation};
+      \node[bwbox] (cal) at (-5.36,-1.97)
+        {\stepref{3.1}{Develop on 12 runs}\\
+         Fit strain scale and bearing prior with weighed loads};
+      \node[bwbox] (evalp) at (0,-1.97)
+        {\stepref{3.1}{Evaluate on 24 runs}\\
+         Use rail timing and two reference strain histories};
+      \node[bwbox] (pair) at (5.36,-1.97)
+        {\stepref{3.1}{Modal correction}\\
+         84 simulation pairs for two measured modes};
+      \node[bwbox] (source) at (5.36,0)
+        {\stepref{3}{Update mass and stiffness}\\
+         Fit shaker frequencies and mode shapes};
+      \node[main] (infer) at (0,-4.08)
+        {\stepref{3.1}{Jointly estimate bogie loads and bearing coefficients}\\Fit both bearing models with and without modal correction};
+      \draw[arr] (split.south -| cal) -- (cal.north);
+      \draw[arr] (split.south -| evalp) -- (evalp.north);
+      \draw[arr] (source) -- (pair);
+      \draw[arr] (cal.south) |- (infer.west);
+      \draw[arr] (evalp) -- (infer);
+      \draw[arr] (pair.south) |- (infer.east);
+    \end{tikzpicture}
+\end{document}

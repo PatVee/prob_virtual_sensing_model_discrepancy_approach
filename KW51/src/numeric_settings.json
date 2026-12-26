@@ -1,0 +1,57 @@
+{
+  "seed": 20260922,
+  "candidate_count": 900,
+  "paired_count": 916,
+  "posterior_draw_count": 256,
+  "load_bounds_kN": [
+    60,
+    220
+  ],
+  "axle_relative_log_sd": 0.15,
+  "reference_noise_sigma_microstrain": 0.2,
+  "target_noise_sigma_microstrain": 0.2,
+  "displacement_noise_sigma_mm": 0.05,
+  "cov_ridge": 0.05,
+  "likelihood_time_stride": 10,
+  "likelihood_power": 1,
+  "interval_z": 1.959963984540054,
+  "translation_sd_mm": 0,
+  "translation_sensitivity_mm": 0,
+  "reference_names": [
+    "sgBD1011A",
+    "sgBD1415A",
+    "sgBD2728A"
+  ],
+  "protected_names": [
+    "sgBD1718C",
+    "sgBD2324C",
+    "dABLA",
+    "dABLC"
+  ],
+  "baseline_stiffness_scale": 1,
+  "frequency_centre_policy": "Unscaled FE frequencies; measured relative frequency variation; measured damping ratios",
+  "kinematic_support_force_weight": 0,
+  "points_per_cycle": 220,
+  "integration_relative_tolerance": 0.02,
+  "modal_modes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "modal_sample_count": 916,
+  "modal_source_sha256": "eca371a0e316417b4e8d1683714a08110ad554ca3739473a1e7ae6d2d23612d2",
+  "subset_sizes": [
+    24,
+    48,
+    96,
+    192,
+    384,
+    768
+  ],
+  "subset_repetitions": 8,
+  "modal_record_sampling": "one per complete record, without replacement",
+  "covariance_divisor": "ensemble size (equal-weight finite empirical distribution)"
+}

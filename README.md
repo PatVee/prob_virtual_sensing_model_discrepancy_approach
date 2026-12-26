@@ -1,56 +1,52 @@
-# Probabilistic virtual sensing — quick start
+# Railway bridge virtual sensing in MATLAB
 
-MATLAB scripts for **Bridge West** (shaker-informed physical FE update and virtual
-sensing) and **KW51** (blueprint FE ensemble and modal-only discrepancy).
-MATLAB with Signal Processing Toolbox is required; bundled FE/Stabil code is included.
+Reproduction code for the revised study of strain and displacement under uncertain moving loads at **KW51** and **Garather Bach**.
 
-## Bridge West
+Vincent Ifeanyi Ike, André Jesus and Mohamed Shaheen
 
-Main analysis: `BridgeWest_Stabil_v3_2_JointPhysicalUpdate_v1/run_bridgewest_joint_physical_v1.m`.
-An existing `BridgeWest_Stabil_Shaker_v3_results` folder with prepared 2022/2025
-passages is required (not included in this archive).
+## Choose a calculation
 
-```matlab
-bwRoot = 'C:\path\BridgeWest_Stabil_v3_2_JointPhysicalUpdate_v1';
-v3Root = 'C:\path\BridgeWest_Stabil_Shaker_v3_results';
-outRoot = fullfile(bwRoot,'joint_physical_results');
-addpath(bwRoot);
-out = run_bridgewest_joint_physical_v1(bwRoot,v3Root,outRoot);
-plot_bridgewest_joint_results(bwRoot,v3Root,outRoot,'Event','all','Visible','off');
-```
+Download the [complete repository](https://github.com/PatVee/prob_virtual_sensing_model_discrepancy_approach/archive/refs/heads/main.zip) for the full analysis, including the gauge layout and sensitivity studies. The following smaller packages can each be run independently after supplying the indicated inputs.
 
-The Bridge West `main.m` only builds/plots the Lorenzen FE model; it is **not**
-the full prediction runner. If needed, first generate v3 results using
-`production/matlab/run_all_bridgewest_stabil_v3.m` with your raw-data paths.
+| Analysis | Download | Inputs | MATLAB command inside the extracted folder |
+|---|---|---|---|
+| KW51, Tables 2 and 3 | [KW51 core](https://github.com/PatVee/prob_virtual_sensing_model_discrepancy_approach/raw/main/packages/KW51_Core_MATLAB.zip) | [Train and modal data](KW51/data/README.md), [FE model and Stabil](KW51/data/model/README.md) | `kw_run('core')` |
+| Spatial compressed sensing, Section 2.5.3 and Table 4 | [KW51 CS benchmark](https://github.com/PatVee/prob_virtual_sensing_model_discrepancy_approach/raw/main/packages/KW51_Spatial_Compressed_Sensing_Benchmark.zip) | Same KW51 inputs. Includes the core code. | `run_KW51_benchmark` |
+| Garather Bach, Section 3 | [Garather Bach](https://github.com/PatVee/prob_virtual_sensing_model_discrepancy_approach/raw/main/packages/Garather_Bach_MATLAB.zip) | [Campaign measurements, metadata, weights and Stabil](GB/data/README.md) | `main_GB` |
 
-## KW51
+Use MATLAB R2023a or later with the Java runtime and Signal Processing Toolbox. KW51 also requires Statistics and Machine Learning Toolbox. Garather Bach requires Optimization Toolbox. Use a short, writable directory and keep just one case on the MATLAB path at a time. The data providers distribute the original campaigns and external FE software separately.
 
-**Recommended order when documenting both methods:**
+## Run the full study
 
-1. **Original blueprint ensemble (optional):** put the original monitoring ZIPs
-   in `KW51_Probabilistic_Ensemble_MATLAB_BLUEPRINT_R2025a_FIX/KW51_Probabilistic_Ensemble_MATLAB/data/`,
-   then run that folder's `main.m`.
-2. **Modal-only approach:** edit `zipRoot` in
-   `KW51_modal_only/main_kw51_modal_only.m` to point to the
-   `KW51_Probabilistic_Ensemble_MATLAB_BLUEPRINT_R2025a_FIX` folder; then run
-   the following **from `KW51_modal_only/`**:
+1. Extract the complete repository. From the root, run `verify_package` to check the revised files. This ignores local measurements and generated outputs.
+2. Follow the [KW51](KW51/README.md) or [Garather Bach](GB/README.md) instructions to install the inputs under the corresponding `data/` folder.
+3. For KW51, set the working folder to `KW51`, run `kw_run('check')` and then `main_KW51`. For Garather Bach, work in `GB`, run `gb_run('check')` and then `main_GB`. The optional `gb_selftest` runs without campaign data.
+4. Inspect each case’s `results/` folder. The figures are under `results/figures/`. From the repository root, use `compare_manuscript('KW51')` or `compare_manuscript('GB')` after a full run. See [verification notes](VERIFICATION.md) for the checks performed and a rounding difference in Table 5.
 
-   ```matlab
-   main_kw51_modal_only
-   ```
+The current analyses are in `KW51/` and `GB/`. The earlier `KW51_Probabilistic_Ensemble_MATLAB_BLUEPRINT_R2025a_FIX/`, `KW51_modal_only/` and `BridgeWest_Stabil_v3_2_JointPhysicalUpdate_v1/` directories remain available for the original study. Keep them off the MATLAB path when reproducing the revision.
 
-The required raw inputs are `traindata_201912_part1.zip` and
-`traindata_201912_part2.zip` (not bundled). The verified modal bank **is** bundled.
-**The original `main.m` need not finish—or even run—before modal-only**:
-`main_kw51_modal_only.m` independently prepares raw inputs and uses the fixed,
-unscaled blueprint FE with measured frequency/damping variability, not the earlier
-sampled-stiffness ensemble.
+## Reproduce Table 4
 
-Modal results: `KW51_Probabilistic_Ensemble_MATLAB_BLUEPRINT_R2025a_FIX/KW51_modal_only_results/modal_YYYYMMDD_HHMMSS/`.
-Replot saved results without rerunning inference:
+The [benchmark](KW51/CS/README.md) compares spatial compressed sensing with and without bearing variability against the proposed two- and four-bearing models. The fit uses D1–D16 for development and E1–E4 for evaluation. The [formulation](KW51/CS/KW51_CS_Formulation.pdf) describes the independent estimation of individual bogie loads.
+
+Run `run_KW51_benchmark` to start from the measurement archives. To reuse an existing core run, use the following commands from the KW51 folder.
 
 ```matlab
-plot_kw51_modal_only(out,'Visible','on');
-% or: plot_kw51_modal_only('C:\path\modal_YYYYMMDD_HHMMSS','Visible','on');
+report = kw_benchmark;
+check_table4;
 ```
 
+The check recomputes the ten medians from the individual target histories. It compares the results with Table 4 at the reported precision.
+
+| Manuscript item | Output in the corresponding `results/` directory |
+|---|---|
+| KW51 layout study, Table 1 | `placement/Table1_layouts.csv` |
+| KW51 correlations and prediction errors, Tables 2 and 3 | `Table_02_correlations.csv`, `Table_03_median_NRMSE_pct.csv` |
+| KW51 benchmark, Table 4 | `Table_04_CS_NRMSE_pct.csv`, `CS/history_NRMSE_pct.csv`, `CS/bogie_loads_kN.csv` |
+| KW51 moving-load comparison, Table 5 | `Table5_dynamic_NRMSE_pct.csv` |
+| Garather Bach stiffness check, Table 6 | `StaticCheck.csv` |
+| Garather Bach calibration and predictions | `Shaker.csv`, `GB23_Modes.csv`, `GB23_Controls.csv`, `GB23_Synchronous.csv` |
+
+## Sources and reuse
+
+Cite the associated paper and data providers when using the scripts. The [KW51 monitoring data](https://doi.org/10.5281/zenodo.3745914), [KW51 FE model](https://doi.org/10.5281/zenodo.17366772), [Garather Bach measurements](https://doi.org/10.5281/zenodo.19046962) and [Stabil](https://bwk.kuleuven.be/bwm/stabil) retain their providers’ terms. See the [shaker input notes](GB/shaker_informed/data/README.md) for the two supplied modal tables. The Garather Bach mode-shape comparison includes transformed ordinates from [Lorenzen (2023), Figure 7.14](https://doi.org/10.26083/tuprints-00026426), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

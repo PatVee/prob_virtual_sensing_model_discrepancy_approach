@@ -1,0 +1,30 @@
+{
+  "version": "Garather Bach moving-load and shaker settings",
+  "dynamic_max_frequency_Hz": 25.0,
+  "simulation_dt_s": 0.0025,
+  "pre_entry_s": 0.5,
+  "post_exit_s": 2.0,
+  "axle_offsets_m": [
+    0.0,
+    2.6,
+    19.0,
+    21.6,
+    25.9,
+    28.5,
+    44.9,
+    47.5,
+    51.8,
+    54.4,
+    70.8,
+    73.4,
+    77.7,
+    80.3,
+    96.7,
+    99.3
+  ],
+  "archive_shaker_records": 113,
+  "nominal_state": "Median of all accepted 5 m/s^2 fits for each mode, pooled across campaigns.",
+  "mode_matching": "Identify the two FE mode indices independently for each restraint layout using four-station shape agreement and upper-flange participation.",
+  "ensemble_state": "Same-run pairs in 2024 and within-level cross pairs in 2025. Each campaign contributes half the probability. Each excitation level contributes one third of the campaign weight.",
+  "load_description": "Each bogie is split equally across two axles and each axle across two rails. The three rail footprints and their equal weights are specified in gtBasis.m."
+}

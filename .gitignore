@@ -1,0 +1,16 @@
+# Local input data, licensed dependencies and generated results
+/KW51/data/*
+!/KW51/data/README.md
+!/KW51/data/model/
+/KW51/data/model/*
+!/KW51/data/model/README.md
+/GB/data/*
+!/GB/data/README.md
+!/GB/data/Stabil/
+/GB/data/Stabil/*
+!/GB/data/Stabil/README.md
+/GB/results*/
+/KW51/results*/
+/KW51/extras/layout_draws.mat
+/GB/**/*.asv
+/KW51/**/*.asv

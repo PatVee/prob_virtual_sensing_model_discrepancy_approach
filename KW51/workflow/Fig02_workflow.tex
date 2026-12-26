@@ -1,0 +1,43 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\newcommand{\stepref}[2]{\textbf{\S\,#1}\enspace #2}
+\begin{document}
+\begin{tikzpicture}[
+      font=\sffamily\fontsize{10.4}{12.6}\selectfont,
+      kwbox/.style={draw=black!65,line width=.65pt,rounded corners=1.5pt,
+        text width=4.65cm,align=center,minimum height=1.23cm,inner sep=4pt,fill=black!3},
+      main/.style={kwbox,fill=black!8,text width=9.55cm},
+      arr/.style={draw=black!73,line width=.7pt,-{Stealth[length=1.9mm]}},
+      other/.style={kwbox,text width=3.39cm,minimum height=1.56cm,font=\sffamily\fontsize{10.1}{12.0}\selectfont}]
+      \node[kwbox,text width=10.05cm] (split) at (-2.68,0)
+        {\stepref{2.1}{Screen 86 passages from December and January}\\56 pass the signal checks and 20 match the axle pattern};
+      \node[kwbox] (cal) at (-5.36,-1.97)
+        {\stepref{2.2}{Develop on D1--D16}\\Fit bearing priors\\and strain scale};
+      \node[kwbox] (evalp) at (0,-1.97)
+        {\stepref{2.4}{Evaluate on E1--E4}\\Use axle times and three Girder~A strain histories};
+      \node[kwbox] (pair) at (5.36,-1.97)
+        {\stepref{2.2}{Modal correction}\\916 simulation pairs for six tracked modes};
+      \node[kwbox] (source) at (5.36,0)
+        {Measured frequencies\\and damping ratios};
+      \node[main] (infer) at (0,-4.08)
+        {\stepref{2.4}{Jointly estimate bogie loads and bearing coefficients}\\Fit each bearing model with and without the modal correction};
+      \node[main] (score) at (0,-5.92)
+        {\stepref{2.5}{Compare predictions with withheld measurements}\\Two Girder~C strains and two Leuven bearing displacements};
+      \draw[arr] (split.south -| cal) -- (cal.north);
+      \draw[arr] (split.south -| evalp) -- (evalp.north);
+      \draw[arr] (source) -- (pair);
+      \draw[arr] (cal.south) |- (infer.west);
+      \draw[arr] (evalp) -- (infer);
+      \draw[arr] (pair.south) |- (infer.east);
+      \draw[arr] (infer) -- (score);
+      \draw[black!55,line width=.55pt] (-7.88,-7.14) -- (7.88,-7.14)
+        node[midway,fill=white,inner xsep=8pt]{\textbf{Gauge layout and sensitivity tests}};
+      \node[other,text width=4.65cm] at (-5.36,-8.40)
+        {\stepref{2.3}{Layouts}\\29 recorded and\\2,528 simulated};
+      \node[other,text width=4.65cm] at (0,-8.40)
+        {\stepref{2.6.1}{Dynamics}\\Axle and mode tests\\on E1--E4};
+      \node[other,text width=4.65cm] at (5.36,-8.40)
+        {\stepref{2.6.2}{Coverage}\\Interval checks\\on E1--E4};
+    \end{tikzpicture}
+\end{document}

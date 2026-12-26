@@ -1,0 +1,21 @@
+{
+  "version": "Shaker-only initial mass solve for the joint update",
+  "calibration_source": "2024/2025 shaker low-force modal frequencies and 2025 four-station shaker shapes only",
+  "residual_dynamic_participation_bounds": [
+    0.4,
+    1.0
+  ],
+  "outer_redistribution_bounds": [
+    0.0,
+    0.35
+  ],
+  "initial_residual_dynamic_participation": 0.58501716,
+  "initial_outer_redistribution_fraction": 0.14232127,
+  "calibration_number_of_modes": 30,
+  "mode_mapping_max_frequency_Hz": 15.0,
+  "minimum_top_line_participation": 0.15,
+  "max_function_evaluations": 40,
+  "objective_frequency_log_weight": 1.0,
+  "objective_shape_weight": 0.02,
+  "policy": "The sourced static total-mass inventory is not redefined. The update acts only on the dynamic FE mass matrix: a calibrated fraction of the residual nonstructural track/ballast mass participates in the shaker-frequency response, and a calibrated fraction of that participating mass is redistributed transversely from the tributary deck distribution to the two outer girder/deck lines while preserving every longitudinal x-slice mass. No 2022 or 2025 train strain, static weighing, target strain, or PLS displacement is used to identify these two parameters."
+}

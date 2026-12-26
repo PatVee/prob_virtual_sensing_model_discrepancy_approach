@@ -1,0 +1,219 @@
+% KW51 spatial compressed sensing, corresponding to manuscript Section 2.5.3.
+% Standalone: compile twice with pdflatex KW51_CS_Formulation.tex.
+% To include the text without the title, headers, page break or bibliography,
+% load amsmath, amssymb and booktabs in the parent document, retain the
+% JesusMojtabaei2025 entry in its bibliography, and use
+%   \begingroup\def\KWCSInPaper{}\input{KW51_CS_Formulation.tex}\endgroup
+% The three CS rows are computed by fit_final_cs.m.
+\ifdefined\KWCSInPaper
+  \let\kwcsfinish\relax
+\else
+  \documentclass[a4paper,11pt]{article}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern,amsmath,amssymb,booktabs,microtype,fancyhdr}
+  \usepackage[margin=23mm,top=23mm,bottom=23mm,headheight=15pt,headsep=8mm,
+              footskip=12mm]{geometry}
+  \usepackage[hidelinks]{hyperref}
+  \hypersetup{pdftitle={Spatial compressed sensing at KW51},
+              pdfsubject={Joint estimation of bogie loads, bearing movements and modal coefficients}}
+  \pagestyle{fancy}\fancyhf{}
+  \fancyhead[L]{\small\sffamily\bfseries KW51\quad\textnormal{\sffamily Supplementary methods}}
+  \fancyhead[R]{\small\sffamily Section 2.5.3}
+  \fancyfoot[L]{\small\sffamily Railway bridge virtual sensing}
+  \fancyfoot[R]{\small\sffamily\thepage}
+  \renewcommand{\headrulewidth}{0.45pt}
+  \renewcommand{\theequation}{S\arabic{equation}}
+  \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+  \setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+  \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+  \raggedbottom
+  \newcommand{\kwcsfinish}{\end{document}}
+  \begin{document}
+  {\sffamily\bfseries\LARGE Spatial compressed sensing at KW51\par}
+  \vspace{2pt}
+\fi
+\newcommand{\kwcshead}[1]{\par\addvspace{7pt}\noindent{\large\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\kwcsq}{\bar{\mathbf q}}
+\newcommand{\kwcsR}{\boldsymbol\varepsilon_R}
+\newcommand{\kwcsal}{\boldsymbol\alpha}
+\newcommand{\kwcsI}{\mathcal I}
+
+We adapted spatial compressed sensing (CS)~\cite{JesusMojtabaei2025} to estimate
+bogie loads and bearing movements jointly with a sparse combination of finite
+element (FE) modes. For each passage E1--E4, we fitted the model to three Girder~A
+strain histories using axle trajectories inferred from rail strains. We
+reserved the two Girder~C strains and both longitudinal displacements at
+Leuven for validation.
+
+\kwcshead{Moving loads and bearing movements}
+Each bogie carries a constant load $q_j$ shared equally by its two axles.
+E1 has 12 bogies and E2--E4 have six each. Let $\kwcsq=\mathbf q/(200\,\mathrm{kN})$.
+Each column of $\mathbf H_t$ gives the speed-corrected quasi-static response
+to one 200\,kN bogie at its position at time $t$. The first three rows refer
+to the reference strains ($R$) and the remaining four to the targeted responses
+($T$), ordered as the two strains, $d_A$ and $d_C$. The response before
+the modal correction is
+\begin{equation}
+ \mathbf b_t=\mathbf S(\mathbf H_t\kwcsq+\mathbf Z_t\mathbf a),
+ \qquad \mathbf S=\operatorname{diag}(s,s,s,s,s,1,1).
+ \label{eq:kwcs-base}
+\end{equation}
+The factor $s$ scales only strain. The matrix $\mathbf Z_t$ maps bearing
+movements and changes in restraint to the seven responses. For each
+translating bearing $b$, we interpolate linearly from zero at entry through
+$u_b(k/5)=(n_{\rm ax}/12)a_{bk}$ at crossing fractions $k/5$,
+$k=1,\ldots,5$, for $n_{\rm ax}$ axles. Three further coefficients weight
+the response changes from restraining either or both Leuven bearings under
+empty-train loads. This gives 13 coefficients when only the two Leuven
+bearings can slide and 23 when all four can slide. We write
+\begin{equation}
+ \mathbf a=\boldsymbol\mu_\tau+\mathbf L\mathbf z,\qquad
+ \mathbf L\mathbf L^{\mathsf T}=\mathbf C_a ,
+ \label{eq:kwcs-prior}
+\end{equation}
+where $\boldsymbol\mu_\tau$ is the mean for track $\tau$, $\mathbf C_a$ is
+the pooled covariance from D1--D16 and $\mathbf z$ measures departures
+from that mean in standardised coordinates.
+
+\kwcshead{Sparse representation of the remaining strain}
+Let $\boldsymbol\phi_k$ contain the seven FE responses for mode $k$ and
+$\mathbf W=\operatorname{diag}(\sigma_1^{-1},\sigma_2^{-1},\sigma_3^{-1})$,
+where $\sigma_i$ is the noise scale at reference gauge $i$. We normalise all seven
+entries of each mode using its three reference entries alone,
+\begin{equation}
+ \mathbf D=[\mathbf d_1,\ldots,\mathbf d_{50}],\qquad
+ \mathbf d_k=\frac{\mathbf S\boldsymbol\phi_k}
+ {\|\mathbf W(\mathbf S\boldsymbol\phi_k)_R\|_2}.
+ \label{eq:kwcs-dict}
+\end{equation}
+The vector $\kwcsal_t\in\mathbb R^{50}$ weights the columns of $\mathbf D$.
+Each column has unit weighted norm at the references, so its arbitrary FE
+normalisation cannot favour its selection.
+
+\kwcshead{Joint estimation}
+At each fitting time $t\in\kwcsI$, let
+$\mathbf r_t=\kwcsR(t)-\mathbf b_{R,t}-\mathbf D_R\kwcsal_t$
+be the residual in the measured reference strains. For passage-wide
+$\kwcsq,\mathbf z$ and time-varying $\kwcsal_t$, the convex problem is
+\begin{equation}
+ \min_{\substack{\kwcsq,\;\mathbf z,\;\{\kwcsal_t\}_{t\in\kwcsI}\\
+                   0.6\leq\bar q_j\leq2.2}}
+ \quad\frac12\sum_{t\in\kwcsI}\|\mathbf W\mathbf r_t\|_2^2
+ +\frac12\|\mathbf z\|_2^2+
+ \lambda\sum_{t\in\kwcsI}\|\kwcsal_t\|_1 ,
+ \qquad \lambda=\sqrt{2\ln 50}.
+ \label{eq:kwcs-fit}
+\end{equation}
+The first term measures the reference strain error in noise units.
+The second penalises departures from the bearing calibration. The last
+favours a small number of active modes at each time. Each bogie load is
+bounded between 120 and 440\,kN. CS estimates these loads independently
+of the probabilistic model, with no penalty for departing from the
+empty-train loads.
+
+For any given loads and bearing coefficients, the sparse correction is
+zero whenever
+\begin{equation}
+ \bigl\|(\mathbf W\mathbf D_R)^{\mathsf T}
+ \mathbf W\bigl[\kwcsR(t)-\mathbf b_{R,t}\bigr]\bigr\|_\infty\leq\lambda .
+ \label{eq:kwcs-threshold}
+\end{equation}
+A correction is therefore needed only when the weighted strain residual
+projects onto at least one normalised mode with magnitude greater than
+$\lambda$.
+
+\ifdefined\KWCSInPaper\else\newpage\fi
+\kwcshead{Calibration and sampling}
+CS and the probabilistic method shared the bearing calibration from D1--D16,
+which used nominal empty-Desiro loads, three reference strains and both
+Leuven displacements. In the track mean $\boldsymbol\mu_\tau$, the overall
+mean carries the weight of one passage. The noise scales follow the gauge
+order \texttt{sgBD1011A}, \texttt{sgBD1415A}, \texttt{sgBD2728A}.
+\par\smallskip
+{\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrr@{}}
+\toprule
+CS model & Fitting interval (s) & $s$ &
+ $(\sigma_1,\sigma_2,\sigma_3)$ ($\mu\varepsilon$)\\
+\midrule
+No bearing variability & 0.02 & 1.0000 & $(0.2000,\,0.2000,\,0.2000)$\\
+Two bearings           & 0.20 & 1.0796 & $(1.1577,\,1.0133,\,1.8652)$\\
+Four bearings          & 0.20 & 0.7822 & $(0.5852,\,0.5947,\,0.8677)$\\
+\bottomrule
+\end{tabular*}\par}
+Only the two- and four-bearing fits match the sampling and noise settings
+of their probabilistic counterparts. The baseline uses the two-bearing load
+operator and omits $\mathbf Z_t\mathbf a$ and the penalty on $\mathbf z$.
+
+\kwcshead{Reconstruction at the targeted locations}
+Keeping the fitted loads and bearing coefficients, we recover the modal
+coefficients at every 50\,Hz sample, including those between the fitting times,
+\begin{equation}
+ \widehat{\kwcsal}_t=\arg\min_{\boldsymbol\alpha\in\mathbb R^{50}}
+ \left\{\tfrac12\|\mathbf W[
+ \kwcsR(t)-\widehat{\mathbf b}_{R,t}-\mathbf D_R\boldsymbol\alpha]\|_2^2
+ +\lambda\|\boldsymbol\alpha\|_1\right\}.
+ \label{eq:kwcs-recover}
+\end{equation}
+The same coefficients give the targeted response vector
+\begin{equation}
+ \widehat{\mathbf y}_{T,t}=\widehat{\mathbf b}_{T,t}+
+ \Delta_t(0,0,1,1)^{\mathsf T}+\mathbf D_T\widehat{\kwcsal}_t .
+ \label{eq:kwcs-pred}
+\end{equation}
+For the baseline and two-bearing model, $\Delta_t=0$. In the four-bearing
+model a common longitudinal translation leaves strain unchanged. We set
+$\Delta_t=g x_t-\widehat b_{d_A,t}$, so that the two displacements before
+the modal correction are $g x_t$ and
+$g x_t+\widehat b_{d_C,t}-\widehat b_{d_A,t}$. This preserves their difference.
+A least-squares fit to Leuven~A displacements in D1--D16 gave $g=0.5504$.
+
+\kwcshead{Leuven displacement reference}
+For E1--E4, the four-bearing CS fit supplies its own scaled loads
+$\widehat{\kwcsq}$. With the unscaled two-bearing operator $\mathbf H_t^{(2)}$,
+the Leuven~A reference before multiplication by $g$ is
+\begin{equation}
+ x_t=\mathbf H_{d_A,t}^{(2)}\widehat{\kwcsq}+m_{d_A}
+ +\mathbf G\bigl(\kwcsR(t)-\mathbf H_{R,t}^{(2)}\widehat{\kwcsq}
+                -\mathbf m_R\bigr).
+ \label{eq:kwcs-datum}
+\end{equation}
+At time $t$, $\mathbf F_\ell$ is the change in the load operator for
+$(R,d_A)$ relative to free sliding at Leuven. The four cases restrain
+neither bearing, A alone, C alone or both. For scaled workshop loads
+$\kwcsq_0$, set $\mathbf v_\ell=\mathbf F_\ell\kwcsq_0$ and
+$\mathbf m=\tfrac14\sum_\ell\mathbf v_\ell$. In $\mu\varepsilon$ and mm,
+\begin{align}
+ \mathbf C&=\tfrac14\sum_\ell\bigl[
+ (\mathbf v_\ell-\mathbf m)(\mathbf v_\ell-\mathbf m)^{\mathsf T}
+ +0.25\,\mathbf F_\ell\mathbf F_\ell^{\mathsf T}\bigr],\label{eq:kwcs-mom}\\
+ \mathbf G&=\mathbf C_{d_A R}\bigl[\mathbf C_{RR}+
+ (0.2^2+0.05\,\operatorname{tr}(\mathbf C_{RR})/3+10^{-12})\mathbf I_3
+ \bigr]^{-1}.\label{eq:kwcs-gain}
+\end{align}
+The factor $0.25=(100/200)^2$ represents load variance only in this
+displacement calculation. No evaluation displacement enters the fit.
+
+\kwcshead{Validation}
+We filtered each prediction, subtracted the median over the first second
+and interpolated to the measurement times. For each history, NRMSE was
+100 times the root-mean-square error divided by the measured range.
+Each median covers two targets of one response type and four passages.
+
+\ifdefined\KWCSInPaper\else
+\begingroup\small
+\renewcommand{\refname}{Reference}
+\renewcommand{\section}[2]{\par\addvspace{5pt}\noindent{\normalsize\sffamily\bfseries #2}\par\nobreak}
+\setlength{\parskip}{1pt}
+\begin{thebibliography}{1}
+\bibitem{JesusMojtabaei2025}
+A.~Jesus and S.~M. Mojtabaei, Spatial compressed sensing for field
+reconstruction in full-scale structural systems, \emph{Proceedings of the
+Institution of Civil Engineers -- Structures and Buildings} 178 (11)
+(2025) 1018--1025. \href{https://doi.org/10.1680/jstbu.24.00057}{doi:10.1680/jstbu.24.00057}.
+\end{thebibliography}
+\endgroup
+\fi
+\kwcsfinish
